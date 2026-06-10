@@ -1825,8 +1825,8 @@ function renderFullDay(day) {
 
   d.activities.forEach((act, i) => {
     html += `
-      <div class="activity-block" id="act-${day}-${i}" onclick="toggleActivity(this)">
-        <div class="activity-header">
+      <div class="activity-block" id="act-${day}-${i}">
+        <div class="activity-header" onclick="toggleActivity(this.parentElement)">
           <div class="activity-icon ${act.type}">${act.icon}</div>
           <div class="activity-title">${act.label}</div>
           <div class="activity-time">${d.time}</div>
