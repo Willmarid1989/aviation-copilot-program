@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviation Copilot — English Mastery Program</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --surface3: #1f2d42;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #1e3a5f;
+    --glow: 0 0 20px rgba(0,212,255,0.15);
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* LAYOUT */
+  .app { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #0a0e1a, #111827);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text { font-size: 15px; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
+  .logo-sub { font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  .user-badge {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .user-badge strong { color: var(--accent); display: block; font-size: 13px; }
+  .user-badge span { color: var(--muted); }
+
+  .sidebar-nav { padding: 12px 0; flex: 1; }
+
+  .nav-section { padding: 8px 20px 4px; }
+  .nav-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { border-left-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.05); }
+
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding: 12px 16px;
+  }
+
+  .day-btn {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .day-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .day-btn.active { background: var(--accent); color: #0a0e1a; border-color: var(--accent); }
+  .day-btn.completed { background: rgba(16,185,129,0.2); border-color: var(--accent3); color: var(--accent3); }
+  .day-btn.eval { background: rgba(124,58,237,0.2); border-color: var(--accent2); color: var(--accent2); }
+
+  /* MAIN CONTENT */
+  .main {
+    margin-left: 280px;
+    flex: 1;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .page-title { font-size: 18px; font-weight: 700; }
+  .page-subtitle { font-size: 12px; color: var(--muted); }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .score-badge {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .progress-ring { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .progress-bar-wrap { width: 120px; height: 6px; background: var(--surface2); border-radius: 3px; }
+  .progress-bar { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.5s; }
+
+  /* CONTENT PAGES */
+  .page { display: none; padding: 32px; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* DASHBOARD */
+  .hero-card {
+    background: linear-gradient(135deg, #0f1f3d, #1a2235);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-card::before {
+    content: '✈';
+    position: absolute;
+    right: 24px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 120px;
+    opacity: 0.05;
+  }
+
+  .hero-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .hero-title span { color: var(--accent); }
+  .hero-sub { color: var(--muted); font-size: 15px; max-width: 600px; line-height: 1.6; margin-bottom: 20px; }
+
+  .hero-stats {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: rgba(0,212,255,0.07);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 10px;
+    padding: 14px 20px;
+    min-width: 100px;
+  }
+
+  .stat-value { font-size: 28px; font-weight: 700; color: var(--accent); font-family: 'Space Mono', monospace; }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* WEEK TABS */
+  .week-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+
+  .week-tab {
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.2s;
+    border: none;
+    background: transparent;
+  }
+
+  .week-tab.active { background: var(--accent); color: #0a0e1a; }
+  .week-tab:hover:not(.active) { color: var(--text); }
+
+  /* DAY LESSON */
+  .day-header {
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .day-number {
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    font-size: 13px;
+    margin-bottom: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .day-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .day-meta { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .tag.green { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: var(--accent3); }
+  .tag.purple { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.3); color: #a78bfa; }
+  .tag.yellow { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: var(--warn); }
+
+  /* ACTIVITY BLOCKS */
+  .activity-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .activity-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+    user-select: none;
+  }
+
+  .activity-header:hover { background: var(--surface2); }
+
+  .activity-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .ai { background: rgba(0,212,255,0.15); }
+  .read { background: rgba(124,58,237,0.15); }
+  .speak { background: rgba(16,185,129,0.15); }
+  .write { background: rgba(245,158,11,0.15); }
+  .review { background: rgba(239,68,68,0.15); }
+
+  .activity-title { font-weight: 600; font-size: 15px; flex: 1; }
+  .activity-time { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .chevron { transition: transform 0.2s; font-size: 12px; color: var(--muted); }
+  .activity-block.open .chevron { transform: rotate(180deg); }
+
+  .activity-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .activity-block.open .activity-body { display: block; }
+
+  .activity-content { padding-top: 16px; line-height: 1.7; color: var(--text); font-size: 14px; }
+
+  /* WRITING AREA */
+  .write-area-wrap { margin-top: 16px; }
+  .write-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 1px; }
+
+  .write-area {
+    width: 100%;
+    min-height: 150px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    padding: 16px;
+    resize: vertical;
+    outline: none;
+    line-height: 1.7;
+    transition: border-color 0.2s;
+  }
+
+  .write-area:focus { border-color: var(--accent); }
+  .write-area::placeholder { color: var(--muted); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .btn-primary { background: var(--accent); color: #0a0e1a; }
+  .btn-primary:hover { background: #33ddff; transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--surface3); }
+  .btn-purple { background: var(--accent2); color: white; }
+  .btn-purple:hover { background: #9333ea; }
+  .btn-green { background: var(--accent3); color: #0a0e1a; }
+  .btn-green:hover { background: #34d399; }
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+
+  /* VIDEO CARD */
+  .video-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+
+  .video-card:hover { border-color: var(--accent); background: var(--surface2); }
+
+  .video-thumb {
+    width: 60px; height: 45px;
+    background: linear-gradient(135deg, #1a0030, #2d0060);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .video-info { flex: 1; }
+  .video-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .video-sub { font-size: 11px; color: var(--muted); }
+  .video-arrow { color: var(--accent); font-size: 18px; }
+
+  /* VOCAB TABLE */
+  .vocab-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .vocab-table th { background: var(--surface2); color: var(--muted); padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+  .vocab-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); line-height: 1.5; }
+  .vocab-table tr:last-child td { border-bottom: none; }
+  .vocab-table tr:hover td { background: var(--surface2); }
+  .vocab-word { color: var(--accent); font-weight: 700; font-family: 'Space Mono', monospace; }
+  .vocab-pron { color: var(--warn); font-style: italic; font-size: 12px; }
+
+  /* SIMULATION */
+  .sim-area {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .sim-header {
+    background: var(--surface2);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sim-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+  }
+
+  .sim-name { font-weight: 600; font-size: 14px; }
+  .sim-role { font-size: 11px; color: var(--muted); }
+
+  .sim-messages {
+    height: 320px;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sim-msg {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    animation: msgIn 0.3s ease;
+  }
+
+  @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+
+  .sim-msg.them { background: var(--surface2); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .sim-msg.me { background: linear-gradient(135deg, #0d3a5e, #1a2d5a); border: 1px solid rgba(0,212,255,0.2); align-self: flex-end; border-bottom-right-radius: 4px; color: var(--text); }
+  .sim-msg.system { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); color: var(--warn); align-self: center; font-size: 12px; max-width: 90%; text-align: center; border-radius: 8px; }
+
+  .sim-input-wrap {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+  }
+
+  .sim-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .sim-input:focus { border-color: var(--accent); }
+
+  /* TRACKER */
+  .tracker-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 16px; }
+  .tracker-cell {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .tracker-cell:hover { border-color: var(--accent); }
+  .tracker-cell.done { background: rgba(16,185,129,0.2); border-color: var(--accent3); color: var(--accent3); }
+  .tracker-cell.today { border-color: var(--accent); color: var(--accent); box-shadow: var(--glow); }
+
+  /* SCORE SLIDERS */
+  .score-row { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+  .score-label { width: 180px; font-size: 13px; color: var(--text); }
+  .score-slider { flex: 1; accent-color: var(--accent); height: 4px; }
+  .score-val { width: 30px; text-align: right; font-family: 'Space Mono', monospace; font-size: 13px; color: var(--accent); }
+
+  /* PITCH BUILDER */
+  .pitch-structure { display: grid; gap: 10px; }
+  .pitch-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .pitch-num {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    color: #0a0e1a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .pitch-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .mini-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+    min-height: 50px;
+    resize: vertical;
+  }
+
+  .mini-input:focus { border-color: var(--accent); }
+
+  /* AI FEEDBACK */
+  .ai-response {
+    background: linear-gradient(135deg, rgba(0,212,255,0.05), rgba(124,58,237,0.05));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.7;
+    display: none;
+  }
+
+  .ai-response.show { display: block; animation: fadeIn 0.4s ease; }
+  .ai-response-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 700; color: var(--accent); font-size: 12px; }
+
+  /* SECTION HEADERS */
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+  /* NOTIFICATION */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--accent3);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13px;
+    color: var(--text);
+    z-index: 9999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* LOADING */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(0,212,255,0.3);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .topbar { padding: 14px 16px; }
+    .page { padding: 16px; }
+    .menu-btn { display: flex; }
+  }
+
+  .menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 6px;
+  }
+
+  /* HIGHLIGHT */
+  .hl { color: var(--accent); font-weight: 700; }
+  .hl-green { color: var(--accent3); font-weight: 700; }
+  .hl-purple { color: #a78bfa; font-weight: 700; }
+  .hl-yellow { color: var(--warn); font-weight: 700; }
+
+  ul.task-list { list-style: none; padding: 0; }
+  ul.task-list li { padding: 6px 0; padding-left: 20px; position: relative; font-size: 14px; line-height: 1.6; }
+  ul.task-list li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+
+  .blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    background: rgba(0,212,255,0.05);
+    border-radius: 0 8px 8px 0;
+    font-style: italic;
+    font-size: 13px;
+    margin: 12px 0;
+    line-height: 1.7;
+  }
+
+  .tip-box {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+
+  .tip-box strong { color: var(--warn); }
+
+  .week-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 16px;
+  }
+
+  .w1 { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .w2 { background: rgba(16,185,129,0.15); color: var(--accent3); }
+  .w3 { background: rgba(245,158,11,0.15); color: var(--warn); }
+  .w4 { background: rgba(124,58,237,0.15); color: #a78bfa; }
+
+  .progress-steps { display: flex; gap: 0; margin: 20px 0; }
+  .progress-step { flex: 1; padding: 10px; text-align: center; font-size: 12px; border-bottom: 3px solid var(--border); color: var(--muted); transition: all 0.2s; }
+  .progress-step.done { border-color: var(--accent3); color: var(--accent3); }
+  .progress-step.current { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 99;
+  }
+
+  .overlay.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">✈</div>
+        <div>
+          <div class="logo-text">AVIATION COPILOT</div>
+          <div class="logo-sub">English Mastery Program</div>
+        </div>
+      </div>
+      <div class="user-badge">
+        <strong>Willmari Suárez</strong>
+        <span>Aeronautical Engineer · Singapore</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section"><span class="nav-label">Navigation</span></div>
+      <div class="nav-item active" onclick="showPage('dashboard')">🏠 Dashboard</div>
+      <div class="nav-item" onclick="showPage('program')">📅 30-Day Program</div>
+      <div class="nav-item" onclick="showPage('simulation')">🤖 AI Simulation</div>
+      <div class="nav-item" onclick="showPage('pitch')">🚀 Pitch Builder</div>
+      <div class="nav-item" onclick="showPage('vocabulary')">📖 Vocabulary</div>
+      <div class="nav-item" onclick="showPage('tracker')">📊 Progress Tracker</div>
+      <div class="nav-item" onclick="showPage('resources')">🎧 Resources</div>
+
+      <div class="nav-section" style="margin-top:16px"><span class="nav-label">Quick Access — Days</span></div>
+      <div class="day-grid">
+        <div class="day-btn eval active" onclick="loadDay(1)">1</div>
+        <div class="day-btn" onclick="loadDay(2)">2</div>
+        <div class="day-btn" onclick="loadDay(3)">3</div>
+        <div class="day-btn" onclick="loadDay(4)">4</div>
+        <div class="day-btn" onclick="loadDay(5)">5</div>
+        <div class="day-btn" onclick="loadDay(6)">6</div>
+        <div class="day-btn" onclick="loadDay(7)">7</div>
+        <div class="day-btn" onclick="loadDay(8)">8</div>
+        <div class="day-btn" onclick="loadDay(9)">9</div>
+        <div class="day-btn eval" onclick="loadDay(10)">10</div>
+        <div class="day-btn" onclick="loadDay(11)">11</div>
+        <div class="day-btn" onclick="loadDay(12)">12</div>
+        <div class="day-btn" onclick="loadDay(13)">13</div>
+        <div class="day-btn" onclick="loadDay(14)">14</div>
+        <div class="day-btn" onclick="loadDay(15)">15</div>
+        <div class="day-btn" onclick="loadDay(16)">16</div>
+        <div class="day-btn" onclick="loadDay(17)">17</div>
+        <div class="day-btn" onclick="loadDay(18)">18</div>
+        <div class="day-btn" onclick="loadDay(19)">19</div>
+        <div class="day-btn eval" onclick="loadDay(20)">20</div>
+        <div class="day-btn" onclick="loadDay(21)">21</div>
+        <div class="day-btn" onclick="loadDay(22)">22</div>
+        <div class="day-btn" onclick="loadDay(23)">23</div>
+        <div class="day-btn" onclick="loadDay(24)">24</div>
+        <div class="day-btn" onclick="loadDay(25)">25</div>
+        <div class="day-btn" onclick="loadDay(26)">26</div>
+        <div class="day-btn" onclick="loadDay(27)">27</div>
+        <div class="day-btn" onclick="loadDay(28)">28</div>
+        <div class="day-btn" onclick="loadDay(29)">29</div>
+        <div class="day-btn eval" onclick="loadDay(30)">30</div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div>
+          <div class="page-title" id="pageTitle">Dashboard</div>
+          <div class="page-subtitle" id="pageSubtitle">30-Day English Mastery for Aviation Copilot</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="progress-ring">
+          <span style="font-size:12px;color:var(--muted)">Progress</span>
+          <div class="progress-bar-wrap"><div class="progress-bar" id="mainProgress" style="width:3%"></div></div>
+          <span style="font-size:12px;color:var(--accent)" id="progressPct">3%</span>
+        </div>
+        <div class="score-badge">⭐ <span id="totalScore">0</span> pts</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="hero-card">
+        <div class="day-number">PROGRAM OVERVIEW · 30 DAYS</div>
+        <div class="hero-title">Welcome back, <span>Willmari</span> ✈</div>
+        <div class="hero-sub">Your intensive English program for Aviation Copilot — designed to take you from communicating to commanding every room: professors, investors, engineers, and executives.</div>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-value" id="daysCompleted">0</div><div class="stat-label">Days Complete</div></div>
+          <div class="stat"><div class="stat-value" id="totalPts">0</div><div class="stat-label">Total Points</div></div>
+          <div class="stat"><div class="stat-value">30</div><div class="stat-label">Days Program</div></div>
+          <div class="stat"><div class="stat-value">4</div><div class="stat-label">Evaluations</div></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📅 Today's Focus</div>
+          <div id="todayFocus" style="font-size:14px;line-height:1.7;color:var(--muted)">
+            <div style="color:var(--text);font-weight:700;font-size:18px;margin-bottom:8px">Day 1 — Baseline Assessment + Your Story</div>
+            <div style="margin-bottom:12px">Establish your starting point and craft your professional origin story.</div>
+            <div class="tag">⏱ 75 min</div>&nbsp;
+            <div class="tag green">Week 1</div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" onclick="loadDay(1);showPage('program')">▶ Start Day 1</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🎯 Program Goals</div>
+          <ul class="task-list">
+            <li>Present Aviation Copilot in 10 minutes, fully in English</li>
+            <li>Defend technical questions from researchers & engineers</li>
+            <li>Handle scholarship and university interviews</li>
+            <li>Pitch to investors and airline executives</li>
+            <li>Network naturally at international conferences</li>
+            <li>Think and improvise directly in English</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="border-color:rgba(0,212,255,0.3)">
+          <div class="card-title" style="color:var(--accent)">Week 1</div>
+          <div style="font-size:22px;font-weight:700;margin-bottom:6px">Who You Are</div>
+          <div style="font-size:13px;color:var(--muted)">Identity, Aviation Copilot intro, AI vocabulary, first pitch, storytelling</div>
+          <div style="margin-top:12px"><span class="tag">Days 1–7</span></div>
+        </div>
+        <div class="card" style="border-color:rgba(16,185,129,0.3)">
+          <div class="card-title" style="color:var(--accent3)">Week 2</div>
+          <div style="font-size:22px;font-weight:700;margin-bottom:6px">The Problem</div>
+          <div style="font-size:13px;color:var(--muted)">Academic English, MRO vocabulary, research framing, EVAL #1</div>
+          <div style="margin-top:12px"><span class="tag green">Days 8–14</span></div>
+        </div>
+        <div class="card" style="border-color:rgba(245,158,11,0.3)">
+          <div class="card-title" style="color:var(--warn)">Week 3</div>
+          <div style="font-size:22px;font-weight:700;margin-bottom:6px">How It Works</div>
+          <div style="font-size:13px;color:var(--muted)">Technical architecture, data strategy, competition, presentations, EVAL #2</div>
+          <div style="margin-top:12px"><span class="tag yellow">Days 15–21</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(124,58,237,0.3)">
+        <div class="card-title" style="color:#a78bfa">🚀 Week 4 — Why It Matters</div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted);line-height:1.7">
+          <span>Research vision · Networking English · Investor pitch · Scholarship applications · Conference presentation · Full integration · FINAL EVALUATION</span>
+        </div>
+        <div style="margin-top:12px"><span class="tag purple">Days 22–30</span></div>
+      </div>
+    </div>
+
+    <!-- PROGRAM PAGE (30 days) -->
+    <div class="page" id="page-program">
+      <div class="section-title">📅 30-Day Program</div>
+      <div class="section-sub">Select a week and day to access the full lesson, activities, videos and writing exercises.</div>
+
+      <div class="week-tabs">
+        <button class="week-tab active" onclick="switchWeek(1,this)">Week 1</button>
+        <button class="week-tab" onclick="switchWeek(2,this)">Week 2</button>
+        <button class="week-tab" onclick="switchWeek(3,this)">Week 3</button>
+        <button class="week-tab" onclick="switchWeek(4,this)">Week 4</button>
+      </div>
+
+      <div id="dayLesson"></div>
+    </div>
+
+    <!-- SIMULATION PAGE -->
+    <div class="page" id="page-simulation">
+      <div class="section-title">🤖 AI Simulation Lab</div>
+      <div class="section-sub">Practice high-stakes conversations with AI characters. Each simulation uses real questions you will face.</div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">Choose Your Scenario</div>
+            <div style="display:grid;gap:8px">
+              <button class="btn btn-secondary" style="justify-content:flex-start" onclick="startSim('professor')">🎓 NUS/NTU Professor — Research Interview</button>
+              <button class="btn btn-secondary" style="justify-content:flex-start" onclick="startSim('investor')">💰 Startup Investor — Pitch & Q&A</button>
+              <button class="btn btn-secondary" style="justify-content:flex-start" onclick="startSim('airline')">✈️ Airline Executive — Product Demo</button>
+              <button class="btn btn-secondary" style="justify-content:flex-start" onclick="startSim('researcher')">🔬 AI Researcher — Technical Deep Dive</button>
+              <button class="btn btn-secondary" style="justify-content:flex-start" onclick="startSim('user')">🔧 MRO Technician — User Feedback</button>
+              <button class="btn btn-secondary" style="justify-content:flex-start" onclick="startSim('scholarship')">🏆 Scholarship Committee — Interview</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">💡 Tips for Better Practice</div>
+            <ul class="task-list" style="font-size:13px">
+              <li>Answer in complete sentences, not fragments</li>
+              <li>Use aviation vocabulary naturally</li>
+              <li>Give specific examples from your experience</li>
+              <li>If you don't know, say: "That's a great question. Let me think about that..."</li>
+              <li>End answers with a question back when appropriate</li>
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <div class="sim-area" id="simArea">
+            <div class="sim-header" id="simHeader">
+              <div class="sim-avatar">🤖</div>
+              <div>
+                <div class="sim-name" id="simName">Select a scenario</div>
+                <div class="sim-role" id="simRole">Choose from the left panel to begin</div>
+              </div>
+            </div>
+            <div class="sim-messages" id="simMessages">
+              <div class="sim-msg system">👈 Choose a simulation scenario to start practicing</div>
+            </div>
+            <div class="sim-input-wrap">
+              <input class="sim-input" id="simInput" placeholder="Type your answer in English..." onkeypress="if(event.key==='Enter')sendSim()" disabled>
+              <button class="btn btn-primary btn-sm" onclick="sendSim()" id="simSendBtn" disabled>Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PITCH BUILDER PAGE -->
+    <div class="page" id="page-pitch">
+      <div class="section-title">🚀 Aviation Copilot Pitch Builder</div>
+      <div class="section-sub">Build and refine your pitch structure for different audiences. Fill each block and generate your complete pitch.</div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">🎯 Pitch Version</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+              <button class="btn btn-primary btn-sm" onclick="setPitchMode('30s')">30 seconds</button>
+              <button class="btn btn-secondary btn-sm" onclick="setPitchMode('2min')">2 minutes</button>
+              <button class="btn btn-secondary btn-sm" onclick="setPitchMode('5min')">5 minutes</button>
+              <button class="btn btn-secondary btn-sm" onclick="setPitchMode('10min')">10 minutes</button>
+            </div>
+            <div class="pitch-structure" id="pitchStructure">
+              <!-- Injected by JS -->
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="assemblePitch()">✨ Generate Full Pitch</button>
+              <button class="btn btn-secondary" onclick="clearPitch()">🗑 Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">📄 Your Complete Pitch</div>
+            <div id="pitchOutput" style="font-size:14px;line-height:1.8;color:var(--muted);min-height:200px">
+              Fill in the blocks on the left and click "Generate Full Pitch" to see your complete pitch here.
+            </div>
+            <div class="btn-row" id="pitchOutputBtns" style="display:none">
+              <button class="btn btn-green btn-sm" onclick="getAIFeedback()">🤖 Get AI Feedback</button>
+              <button class="btn btn-secondary btn-sm" onclick="copyPitch()">📋 Copy</button>
+            </div>
+            <div class="ai-response" id="pitchFeedback"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOCABULARY PAGE -->
+    <div class="page" id="page-vocabulary">
+      <div class="section-title">📖 Aviation Copilot Vocabulary</div>
+      <div class="section-sub">100 essential words. Filter by category and practice pronunciation.</div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+        <button class="btn btn-primary btn-sm" onclick="filterVocab('all')">All</button>
+        <button class="btn btn-secondary btn-sm" onclick="filterVocab('aviation')">✈ Aviation</button>
+        <button class="btn btn-secondary btn-sm" onclick="filterVocab('ai')">🤖 AI/ML</button>
+        <button class="btn btn-secondary btn-sm" onclick="filterVocab('business')">💼 Business</button>
+        <button class="btn btn-secondary btn-sm" onclick="filterVocab('academic')">🎓 Academic</button>
+      </div>
+
+      <div class="card">
+        <table class="vocab-table" id="vocabTable">
+          <thead>
+            <tr>
+              <th>Word</th>
+              <th>Pronunciation</th>
+              <th>Category</th>
+              <th>Common Error</th>
+              <th>Example Sentence</th>
+            </tr>
+          </thead>
+          <tbody id="vocabBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TRACKER PAGE -->
+    <div class="page" id="page-tracker">
+      <div class="section-title">📊 Progress Tracker</div>
+      <div class="section-sub">Log your daily scores, track completion and measure your improvement over time.</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📅 30-Day Calendar</div>
+          <div class="tracker-grid" id="trackerGrid"></div>
+          <div style="display:flex;gap:12px;font-size:12px;color:var(--muted)">
+            <span>⬛ Pending</span>
+            <span style="color:var(--accent3)">🟩 Completed</span>
+            <span style="color:var(--accent)">🟦 Today</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⭐ Daily Score Entry — Day <span id="currentDayLabel">1</span></div>
+          <div id="scoreRows">
+            <div class="score-row">
+              <div class="score-label">Speaking Practice</div>
+              <input type="range" class="score-slider" min="0" max="25" value="0" oninput="updateScore(this,'speaking')" id="sl-speaking">
+              <div class="score-val" id="sv-speaking">0</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">Vocabulary Used</div>
+              <input type="range" class="score-slider" min="0" max="20" value="0" oninput="updateScore(this,'vocab')" id="sl-vocab">
+              <div class="score-val" id="sv-vocab">0</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">Writing Sprint</div>
+              <input type="range" class="score-slider" min="0" max="20" value="0" oninput="updateScore(this,'writing')" id="sl-writing">
+              <div class="score-val" id="sv-writing">0</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">Thinking in English</div>
+              <input type="range" class="score-slider" min="0" max="15" value="0" oninput="updateScore(this,'thinking')" id="sl-thinking">
+              <div class="score-val" id="sv-thinking">0</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">Listening Input</div>
+              <input type="range" class="score-slider" min="0" max="10" value="0" oninput="updateScore(this,'listening')" id="sl-listening">
+              <div class="score-val" id="sv-listening">0</div>
+            </div>
+            <div class="score-row">
+              <div class="score-label">Reflection Written</div>
+              <input type="range" class="score-slider" min="0" max="10" value="0" oninput="updateScore(this,'reflection')" id="sl-reflection">
+              <div class="score-val" id="sv-reflection">0</div>
+            </div>
+          </div>
+          <div style="background:var(--surface2);border-radius:10px;padding:16px;margin-top:16px;display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Today's Score</div>
+              <div style="font-size:36px;font-weight:700;font-family:'Space Mono',monospace;color:var(--accent)" id="dailyScoreDisplay">0</div>
+              <div style="font-size:12px;color:var(--muted)">out of 100</div>
+            </div>
+            <button class="btn btn-primary" onclick="saveScore()">💾 Save Day</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">📈 Evaluation Checkpoints</div>
+        <div class="progress-steps">
+          <div class="progress-step current" id="evalStep1">Day 1<br>Baseline</div>
+          <div class="progress-step" id="evalStep10">Day 10<br>Check #1</div>
+          <div class="progress-step" id="evalStep20">Day 20<br>Check #2</div>
+          <div class="progress-step" id="evalStep30">Day 30<br>Final</div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px">
+          <div>
+            <div class="card-title" style="margin-bottom:12px">Self-Evaluation Rubric</div>
+            <div id="evalRows" style="font-size:13px"></div>
+          </div>
+          <div>
+            <div class="card-title" style="margin-bottom:12px">Reflection Notes</div>
+            <div class="write-label">Write your evaluation notes here:</div>
+            <textarea class="write-area" id="evalNotes" placeholder="Day 1 reflection: What went well? What needs work? What surprised you?" style="min-height:200px"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" onclick="saveEvalNotes()">💾 Save Notes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESOURCES PAGE -->
+    <div class="page" id="page-resources">
+      <div class="section-title">🎧 Learning Resources</div>
+      <div class="section-sub">Curated videos, podcasts and tools organized by level and topic.</div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">▶ Level 1 — Accessible (Weeks 1-2)</div>
+            <a href="https://www.youtube.com/watch?v=u4ZoJKF_VuA" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">Simon Sinek — Start With Why</div><div class="video-sub">TED Talk · Storytelling structure · 18 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=Sl9c5e3JGnc" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">The Art of the Elevator Pitch</div><div class="video-sub">TED Talk · Startup communication · 6 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=aircAruvnKk" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">Neural Networks Explained Simply</div><div class="video-sub">3Blue1Brown · AI vocabulary · 19 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=YbJOTdZBX1g" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">How to Speak — MIT Patrick Winston</div><div class="video-sub">MIT · Communication mastery · 60 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+          </div>
+
+          <div class="card">
+            <div class="card-title">▶ Level 3 — Advanced (Weeks 3-4)</div>
+            <a href="https://www.youtube.com/watch?v=qV5i2I_vB0c" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">AI in Aviation Maintenance — GE Aviation</div><div class="video-sub">Industry · Predictive maintenance · 8 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=5C9BL7FzMGY" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">How to Pitch to Investors — Y Combinator</div><div class="video-sub">YC Startup School · Investor pitch · 45 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=T-D1KVIuvjA" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">Retrieval Augmented Generation (RAG) Explained</div><div class="video-sub">IBM Technology · Technical AI · 8 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=oSITKhABkas" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">Aviation Safety & Maintenance Systems</div><div class="video-sub">Aviation Week · MRO industry · 15 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">▶ Level 2 — Intermediate (Weeks 2-3)</div>
+            <a href="https://www.youtube.com/watch?v=zc8b2Jo7mno" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">How AI is Used in Aircraft Maintenance</div><div class="video-sub">Airbus · Aviation AI · 10 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=hd-sCeT-KBs" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">Boeing 787 Dreamliner Maintenance</div><div class="video-sub">Boeing · Technical systems · 12 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=RzkD_rTEBYs" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">Digital Twin Technology Explained</div><div class="video-sub">IBM · Digital twin · 5 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+            <a href="https://www.youtube.com/watch?v=GnkDzCHo8o4" target="_blank" class="video-card">
+              <div class="video-thumb">▶</div>
+              <div class="video-info"><div class="video-title">Large Language Models — How They Work</div><div class="video-sub">Andrej Karpathy · NLP fundamentals · 30 min</div></div>
+              <div class="video-arrow">→</div>
+            </a>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🛠 AI Tools Arsenal</div>
+            <div style="display:grid;gap:8px;font-size:13px">
+              <a href="https://anki.apps.ankiweb.net" target="_blank" class="video-card" style="margin-bottom:0">
+                <div class="video-thumb" style="font-size:14px">📚</div>
+                <div class="video-info"><div class="video-title">Anki — Spaced Repetition Flashcards</div><div class="video-sub">Free · Use for your 100 vocabulary words</div></div>
+                <div class="video-arrow">→</div>
+              </a>
+              <a href="https://youglish.com" target="_blank" class="video-card" style="margin-bottom:0">
+                <div class="video-thumb" style="font-size:14px">🔊</div>
+                <div class="video-info"><div class="video-title">YouGlish — Pronunciation in Context</div><div class="video-sub">Free · Hear any word spoken by natives</div></div>
+                <div class="video-arrow">→</div>
+              </a>
+              <a href="https://elsaspeak.com" target="_blank" class="video-card" style="margin-bottom:0">
+                <div class="video-thumb" style="font-size:14px">🎤</div>
+                <div class="video-info"><div class="video-title">ELSA Speak — AI Pronunciation Coach</div><div class="video-sub">Freemium · Real-time pronunciation feedback</div></div>
+                <div class="video-arrow">→</div>
+              </a>
+              <a href="https://notebooklm.google.com" target="_blank" class="video-card" style="margin-bottom:0">
+                <div class="video-thumb" style="font-size:14px">🗒</div>
+                <div class="video-info"><div class="video-title">NotebookLM — Upload Aviation Copilot docs</div><div class="video-sub">Free · Study assistant for your project</div></div>
+                <div class="video-arrow">→</div>
+              </a>
+              <a href="https://otter.ai" target="_blank" class="video-card" style="margin-bottom:0">
+                <div class="video-thumb" style="font-size:14px">📝</div>
+                <div class="video-info"><div class="video-title">Otter.ai — Transcribe Your Practice</div><div class="video-sub">Freemium · See your speech as text</div></div>
+                <div class="video-arrow">→</div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast">
+  <span id="toastIcon">✅</span>
+  <span id="toastMsg">Saved!</span>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const dayData = {
+  1: {
+    week: 1, title: "Baseline Assessment + Your Story",
+    time: "75 min", objective: "Establish your starting point and craft your professional origin story.",
+    activities: [
+      {
+        type: 'ai', icon: '🔥', label: 'Ignition — 5 min',
+        content: `<p><strong>English Warm-Up:</strong> Set a 5-minute timer and write 10 sentences about yourself in English — no editing, no stopping.</p>
+        <div class="write-area-wrap"><div class="write-label">Your 10 sentences:</div><textarea class="write-area" placeholder="1. My name is Willmari Suárez and I am an aeronautical engineer.&#10;2. I currently live in Singapore...&#10;3. ..." id="d1-ignition"></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d1-ignition')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'read', icon: '📚', label: 'Core Input — 20 min',
+        content: `<p><strong>Watch:</strong> "The Art of the Elevator Pitch" — TED Talk by David S. Rose</p>
+        <a href="https://www.youtube.com/results?search_query=elevator+pitch+TED+talk+startup" target="_blank" class="video-card" style="margin:12px 0">
+          <div class="video-thumb">▶</div>
+          <div class="video-info"><div class="video-title">The Art of the Elevator Pitch — TED Talk</div><div class="video-sub">YouTube · ~6 min · Focus on sentence structures</div></div>
+          <div class="video-arrow">→</div>
+        </a>
+        <div class="write-area-wrap"><div class="write-label">5 sentence structures you noticed:</div><textarea class="write-area" placeholder="1. 'The problem I'm solving is...'&#10;2. ..." id="d1-structures" style="min-height:100px"></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d1-structures')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'speak', icon: '🗣️', label: 'Speaking Practice — 25 min',
+        content: `<p><strong>Record yourself</strong> answering these 3 questions. No script. 3 takes each. Keep your best.</p>
+        <ul class="task-list" style="margin:12px 0">
+          <li>"Tell me about yourself."</li>
+          <li>"What do you do?"</li>
+          <li>"What are you working on right now?"</li>
+        </ul>
+        <div class="tip-box"><strong>💡 Tip:</strong> Use Voice Memos on your phone. This is your DAY 1 BASELINE — you'll compare this recording on Day 10, 20 and 30. Save it!</div>
+        <div class="write-area-wrap"><div class="write-label">Script draft (optional — write first, then speak without it):</div><textarea class="write-area" id="d1-script" placeholder="Hi, my name is Willmari Suárez. I'm an aeronautical engineer based in Singapore with experience in..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d1-script')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'write', icon: '✍️', label: 'Writing Sprint — 15 min',
+        content: `<p><strong>Write your professional bio</strong> — 150 words. Include: aeronautical engineer, Boeing 787, Airbus A320, Singapore, Aviation Copilot.</p>
+        <div class="blockquote">Formula: [Name] is a [title] with [X] years of experience in [field]. She has worked on [specific experience]. Currently based in [location], she is developing [project] — a platform that [brief description].</div>
+        <div class="write-area-wrap"><div class="write-label">Your Professional Bio (150 words):</div><textarea class="write-area" id="d1-bio" placeholder="Willmari Suárez is an aeronautical engineer with expertise in..." style="min-height:180px"></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d1-bio')">💾 Save</button><button class="btn btn-primary btn-sm" onclick="getQuickFeedback('d1-bio','bio')">🤖 AI Feedback</button></div><div class="ai-response" id="fb-d1-bio"></div></div>`
+      },
+      {
+        type: 'review', icon: '🔄', label: 'Baseline Evaluation — 10 min',
+        content: `<p>Complete the <strong>Day 1 Baseline Evaluation</strong>. This is your starting point — be honest, not harsh.</p>
+        <div class="btn-row" style="margin-top:12px"><button class="btn btn-purple" onclick="showPage('tracker')">📊 Go to Evaluation Tracker</button></div>
+        <div class="tip-box"><strong>🎯 Remember:</strong> Save all your recordings today. You'll compare them on Day 10, 20, and 30. The contrast will motivate you.</div>`
+      }
+    ],
+    vocab: ['reliability','airworthiness','troubleshooting','fault isolation','MTBF','dispatch reliability','unscheduled maintenance','deferred maintenance','AOG','technical log'],
+    result: "Clear audio baseline + written professional bio"
+  },
+  2: {
+    week: 1, title: "Aviation Vocabulary Foundation",
+    time: "65 min", objective: "Activate 25 core aviation maintenance terms in spoken English.",
+    activities: [
+      {
+        type: 'ai', icon: '🔥', label: 'Ignition — 5 min',
+        content: `<p>Name 10 aircraft components aloud — in English. Time yourself. No hesitation.</p>
+        <div class="write-area-wrap"><div class="write-label">Write them here (then say them aloud):</div><textarea class="write-area" id="d2-ignition" placeholder="1. Hydraulic actuator&#10;2. Fuel pump&#10;3. ..." style="min-height:120px"></textarea></div>`
+      },
+      {
+        type: 'read', icon: '📚', label: 'Core Input — 20 min',
+        content: `<p>Listen to the <strong>Aviation Week Maintenance Matters Podcast</strong> — search on Spotify. Write every technical term you hear.</p>
+        <a href="https://www.youtube.com/results?search_query=predictive+maintenance+aviation+explained" target="_blank" class="video-card">
+          <div class="video-thumb">▶</div>
+          <div class="video-info"><div class="video-title">Predictive Maintenance in Aviation</div><div class="video-sub">YouTube · Search for recent video · Focus on vocabulary</div></div>
+          <div class="video-arrow">→</div>
+        </a>
+        <div class="write-area-wrap"><div class="write-label">Technical terms you heard (aim for 15+):</div><textarea class="write-area" id="d2-terms" placeholder="1. condition monitoring&#10;2. ..." style="min-height:150px"></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d2-terms')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'speak', icon: '🗣️', label: 'Shadowing Drill — 20 min',
+        content: `<p><strong>SHADOWING EXERCISE:</strong> Read this paragraph aloud 5 times. First slowly, then at natural speed. Record yourself.</p>
+        <div class="blockquote">"The Boeing 787 incorporates advanced composite materials and fly-by-wire technology, requiring specialized maintenance procedures. Reliability engineers monitor system performance data to identify failure trends before they escalate into operational disruptions."</div>
+        <p style="margin-top:12px;font-size:13px;color:var(--muted)">Focus on: <span class="hl">com-PO-site</span> · <span class="hl">fly-by-WIRE</span> · <span class="hl">spe-CIA-lized</span> · <span class="hl">re-LI-a-bi-li-ty</span> · <span class="hl">dis-RUP-tions</span></p>
+        <div class="write-area-wrap"><div class="write-label">Write your own sentence using 3 of these words:</div><textarea class="write-area" id="d2-shadow" placeholder="As a reliability engineer, I analyzed composite structure performance data to identify..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d2-shadow')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'write', icon: '✍️', label: 'Writing Sprint — 10 min',
+        content: `<p>Write 5 sentences using today's new vocabulary in the context of your work experience on the Boeing 787 or Airbus A320.</p>
+        <div class="write-area-wrap"><div class="write-label">Your 5 professional sentences:</div><textarea class="write-area" id="d2-writing" placeholder="1. During my work on the Boeing 787, I monitored dispatch reliability metrics to identify systems with high unscheduled maintenance rates.&#10;2. ..." style="min-height:160px"></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d2-writing')">💾 Save</button><button class="btn btn-primary btn-sm" onclick="getQuickFeedback('d2-writing','sentences')">🤖 AI Feedback</button></div><div class="ai-response" id="fb-d2-writing"></div></div>`
+      },
+      {
+        type: 'review', icon: '🔄', label: 'Anki Review — 10 min',
+        content: `<p>Add these 10 words to your <a href="https://apps.ankiweb.net" target="_blank" style="color:var(--accent)">Anki</a> deck. Set interval to 1 day for new cards.</p>
+        <div class="vocab-table" style="border-radius:8px;overflow:hidden;margin-top:12px">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <tr style="background:var(--surface2)"><th style="padding:8px 12px;text-align:left;color:var(--muted)">Word</th><th style="padding:8px 12px;text-align:left;color:var(--muted)">Pronunciation</th></tr>
+            <tr><td style="padding:8px 12px;color:var(--accent);font-family:'Space Mono',monospace">reliability</td><td style="padding:8px 12px;color:var(--warn);font-style:italic">reh-LIE-ah-BIL-ih-tee</td></tr>
+            <tr style="background:var(--surface2)"><td style="padding:8px 12px;color:var(--accent);font-family:'Space Mono',monospace">airworthiness</td><td style="padding:8px 12px;color:var(--warn);font-style:italic">AIR-wur-thee-nes</td></tr>
+            <tr><td style="padding:8px 12px;color:var(--accent);font-family:'Space Mono',monospace">troubleshooting</td><td style="padding:8px 12px;color:var(--warn);font-style:italic">TRUH-bul-SHOO-ting</td></tr>
+            <tr style="background:var(--surface2)"><td style="padding:8px 12px;color:var(--accent);font-family:'Space Mono',monospace">dispatch reliability</td><td style="padding:8px 12px;color:var(--warn);font-style:italic">dis-PATCH reh-LIE-ah-BIL-ih-tee</td></tr>
+            <tr><td style="padding:8px 12px;color:var(--accent);font-family:'Space Mono',monospace">AOG</td><td style="padding:8px 12px;color:var(--warn);font-style:italic">A-O-G (spell out)</td></tr>
+          </table>
+        </div>`
+      }
+    ],
+    vocab: ['composite materials','fly-by-wire','airworthiness directive','MTBF','MEL','C-check','line maintenance','turnaround time','ACARS','fault tree analysis'],
+    result: "25 aviation terms activated + shadowing recorded"
+  },
+  3: {
+    week: 1, title: "Aviation Copilot Pitch V1.0",
+    time: "70 min", objective: "Deliver your first 60-second explanation of Aviation Copilot.",
+    activities: [
+      {
+        type: 'ai', icon: '🔥', label: 'Ignition — 5 min',
+        content: `<p>Think in English for 5 minutes. No Spanish. Describe Aviation Copilot to yourself inside your head. Then say it out loud — unfiltered.</p>
+        <div class="write-area-wrap"><div class="write-label">Stream of consciousness — what came out:</div><textarea class="write-area" id="d3-ignition" placeholder="Aviation Copilot is... it helps... the problem is... technicians need..."></textarea></div>`
+      },
+      {
+        type: 'read', icon: '📚', label: 'Core Input — 20 min',
+        content: `<p>Read: <strong>"How to Explain Your Startup in One Sentence"</strong> — First Round Review</p>
+        <a href="https://review.firstround.com/the-only-formula-for-startup-storytelling-that-matters" target="_blank" class="video-card">
+          <div class="video-thumb">📖</div>
+          <div class="video-info"><div class="video-title">Startup Storytelling Formula — First Round Review</div><div class="video-sub">Article · 10 min read · One-sentence pitch structure</div></div>
+          <div class="video-arrow">→</div>
+        </a>
+        <div class="blockquote" style="margin-top:12px">The formula: "For [target user] who [has this problem], [product name] is a [category] that [key benefit]. Unlike [alternative], we [key differentiator]."</div>
+        <div class="write-area-wrap"><div class="write-label">Apply the formula to Aviation Copilot:</div><textarea class="write-area" id="d3-formula" placeholder="For maintenance engineers and technicians who need to quickly troubleshoot aircraft faults, Aviation Copilot is an AI platform that provides instant, accurate answers from technical documentation. Unlike manual search, we reduce troubleshooting time by..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d3-formula')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'speak', icon: '🗣️', label: 'Speaking Challenge #1 — 30 min',
+        content: `<p><strong>60-SECOND PITCH — Record 4 takes, keep improving each time.</strong></p>
+        <div class="pitch-structure" style="margin:12px 0;display:grid;gap:8px">
+          <div class="pitch-block"><div class="pitch-num">1</div><div style="flex:1"><div class="pitch-label">Hook (10 sec)</div><div style="font-size:13px;color:var(--muted)">"Every day, thousands of aircraft technicians waste hours searching through thousands of pages of manuals..."</div></div></div>
+          <div class="pitch-block"><div class="pitch-num">2</div><div style="flex:1"><div class="pitch-label">Problem (15 sec)</div><div style="font-size:13px;color:var(--muted)">Describe the manual consultation problem — time, risk, language barrier, knowledge silos</div></div></div>
+          <div class="pitch-block"><div class="pitch-num">3</div><div style="font-size:13px;flex:1"><div class="pitch-label">Solution (15 sec)</div><div style="color:var(--muted)">"Aviation Copilot is an AI platform that gives instant, accurate answers from any aircraft technical manual..."</div></div></div>
+          <div class="pitch-block"><div class="pitch-num">4</div><div style="flex:1"><div class="pitch-label">Why you (10 sec)</div><div style="font-size:13px;color:var(--muted)">Your background — Boeing 787, Airbus A320, 7+ years reliability engineering</div></div></div>
+          <div class="pitch-block"><div class="pitch-num">5</div><div style="flex:1"><div class="pitch-label">Call to action (10 sec)</div><div style="font-size:13px;color:var(--muted)">"I'm looking for [research partners / early users / feedback from experts like you]"</div></div></div>
+        </div>
+        <div class="tip-box"><strong>🎤 Record with Voice Memos.</strong> After each take, notice: Did you hesitate? Did you use filler words? Was your pace too fast?</div>
+        <div class="write-area-wrap"><div class="write-label">Write your complete 60-second pitch script:</div><textarea class="write-area" id="d3-pitch" placeholder="Every day, maintenance engineers face a critical challenge: when a fault code appears at 2am, they need answers fast..." style="min-height:200px"></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d3-pitch')">💾 Save</button><button class="btn btn-primary btn-sm" onclick="getQuickFeedback('d3-pitch','pitch')">🤖 AI Feedback</button></div><div class="ai-response" id="fb-d3-pitch"></div></div>`
+      },
+      {
+        type: 'write', icon: '✍️', label: 'Writing Sprint — 10 min',
+        content: `<p>Polish your pitch as clean written text. Edit for: clarity, impact, natural language.</p>
+        <div class="write-area-wrap"><div class="write-label">Final written pitch (polished):</div><textarea class="write-area" id="d3-final" placeholder="Final version of your 60-second Aviation Copilot pitch..." style="min-height:160px"></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d3-final')">💾 Save</button></div></div>`
+      }
+    ],
+    vocab: ['pitch','value proposition','go-to-market','traction','early adopters','use case','pain point','disruptive','scalable','market fit'],
+    result: "First recorded 60-second pitch + written version"
+  },
+  4: {
+    week: 1, title: "AI & Machine Learning Vocabulary",
+    time: "65 min", objective: "Speak naturally about AI concepts in aviation context.",
+    activities: [
+      {
+        type: 'ai', icon: '🔥', label: 'Ignition — 5 min',
+        content: `<p>Explain what "artificial intelligence" means to an imaginary 10-year-old — in English, out loud. Simple language, no jargon. 2 minutes max.</p>
+        <div class="write-area-wrap"><div class="write-label">Your simple AI explanation:</div><textarea class="write-area" id="d4-ignition" placeholder="Imagine you have a very smart friend who has read every book in the world..."></textarea></div>`
+      },
+      {
+        type: 'read', icon: '📚', label: 'Core Input — 20 min',
+        content: `<p>Watch these two videos — they build your AI vocabulary for technical conversations.</p>
+        <a href="https://www.youtube.com/watch?v=aircAruvnKk" target="_blank" class="video-card">
+          <div class="video-thumb">▶</div>
+          <div class="video-info"><div class="video-title">Neural Networks Explained — 3Blue1Brown</div><div class="video-sub">YouTube · 19 min · Best visual explanation of NNs</div></div>
+          <div class="video-arrow">→</div>
+        </a>
+        <a href="https://www.youtube.com/watch?v=T-D1KVIuvjA" target="_blank" class="video-card">
+          <div class="video-thumb">▶</div>
+          <div class="video-info"><div class="video-title">What is RAG? — IBM Technology</div><div class="video-sub">YouTube · 8 min · Core technology behind Aviation Copilot</div></div>
+          <div class="video-arrow">→</div>
+        </a>
+        <div class="write-area-wrap"><div class="write-label">3 AI concepts you can now explain:</div><textarea class="write-area" id="d4-concepts" style="min-height:100px" placeholder="1. Neural networks are... (in my own words)&#10;2. RAG means...&#10;3. LLMs work by..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d4-concepts')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'speak', icon: '🗣️', label: 'Two-Audience Explanation — 20 min',
+        content: `<p>Practice explaining Aviation Copilot's AI to <strong>two different audiences</strong>.</p>
+        <div class="grid-2" style="margin:12px 0;gap:12px">
+          <div class="tip-box"><strong>Version A — For a researcher:</strong><br>"Aviation Copilot uses retrieval-augmented generation, combining a vector database of aviation technical documentation with a large language model to provide context-aware troubleshooting assistance..."</div>
+          <div class="tip-box" style="border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.05)"><strong>Version B — For an executive:</strong><br>"Think of it as a brilliant co-pilot who has read every maintenance manual ever written and can answer your technician's question in seconds — with source citations."</div>
+        </div>
+        <div class="write-area-wrap"><div class="write-label">Write your Version A (technical):</div><textarea class="write-area" id="d4-technical" placeholder="Aviation Copilot leverages retrieval-augmented generation (RAG) architecture, where..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d4-technical')">💾 Save</button></div></div>
+        <div class="write-area-wrap" style="margin-top:12px"><div class="write-label">Write your Version B (executive):</div><textarea class="write-area" id="d4-executive" placeholder="Imagine having a co-pilot who has memorized every aircraft manual..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d4-executive')">💾 Save</button><button class="btn btn-primary btn-sm" onclick="getQuickFeedback('d4-executive','executive')">🤖 AI Feedback</button></div><div class="ai-response" id="fb-d4-executive"></div></div>`
+      },
+      {
+        type: 'write', icon: '✍️', label: 'LinkedIn Draft — 10 min',
+        content: `<p>Write a 100-word LinkedIn post explaining machine learning in aviation maintenance. Make it accessible and interesting.</p>
+        <div class="write-area-wrap"><div class="write-label">Your LinkedIn post:</div><textarea class="write-area" id="d4-linkedin" placeholder="Most people don't realize how much AI is already transforming aircraft maintenance.&#10;&#10;When a fault code appears at 2am, today's engineer manually searches through thousands of pages. Machine learning changes this by...&#10;&#10;#AviationAI #MRO #PredictiveMaintenance" style="min-height:150px"></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d4-linkedin')">💾 Save</button></div></div>`
+      }
+    ],
+    vocab: ['machine learning','neural network','NLP','LLM','training data','inference','pattern recognition','anomaly detection','predictive analytics','digital twin','RAG','vector database','fine-tuning','embeddings','transformer'],
+    result: "Two-audience AI explanation mastered"
+  },
+  5: {
+    week: 1, title: "Storytelling — The Problem Behind Aviation Copilot",
+    time: "70 min", objective: "Tell a compelling story about the problem your project solves.",
+    activities: [
+      {
+        type: 'ai', icon: '🔥', label: 'Morning Journal — 10 min',
+        content: `<p>5 minutes in English: <em>"Why did I start Aviation Copilot?"</em> — stream of consciousness, no editing.</p>
+        <div class="write-area-wrap"><div class="write-label">Why Aviation Copilot — your real reason:</div><textarea class="write-area" id="d5-why" style="min-height:160px" placeholder="I started thinking about Aviation Copilot when I was working on the Boeing 787 and I realized that..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d5-why')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'read', icon: '📚', label: 'Core Input — 20 min',
+        content: `<p>Watch Simon Sinek's <strong>"How Great Leaders Inspire Action"</strong> — focus on his WHY→HOW→WHAT framework.</p>
+        <a href="https://www.youtube.com/watch?v=u4ZoJKF_VuA" target="_blank" class="video-card">
+          <div class="video-thumb">▶</div>
+          <div class="video-info"><div class="video-title">Simon Sinek — Start With Why (TED Talk)</div><div class="video-sub">YouTube · 18 min · The most important communication framework</div></div>
+          <div class="video-arrow">→</div>
+        </a>
+        <div class="blockquote" style="margin-top:12px">"People don't buy what you do. They buy why you do it."<br><br>Your WHY: Why does aviation safety and efficiency matter to you personally?<br>Your HOW: How does Aviation Copilot solve it?<br>Your WHAT: What is the platform?</div>
+        <div class="write-area-wrap"><div class="write-label">Your WHY, HOW, WHAT for Aviation Copilot:</div><textarea class="write-area" id="d5-why-how-what" style="min-height:120px" placeholder="WHY: I believe that in aviation, information delays cost lives and money...&#10;HOW: By making technical knowledge instantly accessible through AI...&#10;WHAT: Aviation Copilot is a platform that..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d5-why-how-what')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'speak', icon: '🗣️', label: 'The Problem Story — 25 min',
+        content: `<p><strong>STORYTELLING STRUCTURE:</strong> Tell a real (or composite) story of a maintenance challenge you've witnessed. Be specific. Be emotional. Use details.</p>
+        <div class="pitch-structure" style="margin:12px 0;display:grid;gap:8px">
+          <div class="pitch-block"><div class="pitch-num">1</div><div><div class="pitch-label">Set the scene</div><div style="font-size:13px;color:var(--muted)">"It was 2am. A technician at [airline/MRO] was facing a complex hydraulic fault. The aircraft had to fly in 4 hours."</div></div></div>
+          <div class="pitch-block"><div class="pitch-num">2</div><div><div class="pitch-label">Describe the friction</div><div style="font-size:13px;color:var(--muted)">The manual search, the time pressure, the uncertainty, the language barriers, the fear of getting it wrong.</div></div></div>
+          <div class="pitch-block"><div class="pitch-num">3</div><div><div class="pitch-label">The consequence</div><div style="font-size:13px;color:var(--muted)">Delay, AOG cost, passenger frustration, safety risk, engineer stress.</div></div></div>
+          <div class="pitch-block"><div class="pitch-num">4</div><div><div class="pitch-label">The insight</div><div style="font-size:13px;color:var(--muted)">"That's when I realized: what if an AI could have answered that question in 10 seconds?"</div></div></div>
+        </div>
+        <div class="write-area-wrap"><div class="write-label">Your Origin Story (200 words) — this becomes the heart of every pitch:</div><textarea class="write-area" id="d5-story" style="min-height:200px" placeholder="It was a late shift at [location]. A Boeing 787 had developed an intermittent fault in the hydraulic system. The technician pulled out the manual — a 3,000-page document — and began searching..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d5-story')">💾 Save</button><button class="btn btn-primary btn-sm" onclick="getQuickFeedback('d5-story','story')">🤖 AI Feedback</button></div><div class="ai-response" id="fb-d5-story"></div></div>`
+      }
+    ],
+    vocab: ['maintenance shift','fault escalation','turnaround pressure','knowledge transfer','tribal knowledge','operational disruption','root cause','corrective action','recurring defect','safety culture'],
+    result: "Compelling origin story recorded + written"
+  },
+  6: {
+    week: 1, title: "Pronunciation Clinic #1",
+    time: "65 min", objective: "Master the 25 highest-frequency words in your Aviation Copilot vocabulary.",
+    activities: [
+      {
+        type: 'ai', icon: '🔥', label: 'Warm-Up — 5 min',
+        content: `<p>Read the word list below aloud 3 times: <strong>fast → slow → natural speed.</strong></p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">
+          ${['reliability','maintenance','troubleshooting','algorithm','artificial','intelligence','aeronautical','predictive','neural','architecture'].map(w=>`<span class="tag">${w}</span>`).join('')}
+        </div>`
+      },
+      {
+        type: 'read', icon: '📚', label: 'Pronunciation Research — 15 min',
+        content: `<p>Use these tools to hear native pronunciation of your key words:</p>
+        <a href="https://youglish.com" target="_blank" class="video-card">
+          <div class="video-thumb">🔊</div>
+          <div class="video-info"><div class="video-title">YouGlish.com — Pronunciation in Context</div><div class="video-sub">Free · Search any word and hear 20+ native speakers say it in real videos</div></div>
+          <div class="video-arrow">→</div>
+        </a>
+        <a href="https://www.forvo.com" target="_blank" class="video-card">
+          <div class="video-thumb">🎤</div>
+          <div class="video-info"><div class="video-title">Forvo.com — Native Speaker Recordings</div><div class="video-sub">Free · Multiple speakers, multiple accents</div></div>
+          <div class="video-arrow">→</div>
+        </a>`
+      },
+      {
+        type: 'speak', icon: '🗣️', label: 'Pronunciation Drills — 25 min',
+        content: `<p><strong>MINIMAL PAIR DRILLS</strong> — words you likely confuse. Record yourself saying each one, then the full sentence.</p>
+        <div style="background:var(--bg);border-radius:10px;padding:16px;margin:12px 0;font-size:13px">
+          <div style="display:grid;gap:10px">
+            <div style="display:flex;align-items:center;gap:12px;padding:8px;border-radius:6px;background:var(--surface2)"><span class="vocab-word">maintenance</span><span class="vocab-pron">MAIN-ten-ance</span><span style="color:var(--danger);font-size:12px">❌ NOT main-TEN-ance</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:8px;border-radius:6px;background:var(--surface2)"><span class="vocab-word">algorithm</span><span class="vocab-pron">AL-go-rith-um</span><span style="color:var(--danger);font-size:12px">❌ NOT al-GO-rithm</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:8px;border-radius:6px;background:var(--surface2)"><span class="vocab-word">neural</span><span class="vocab-pron">NYUR-ul</span><span style="color:var(--danger);font-size:12px">❌ NOT new-RAL</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:8px;border-radius:6px;background:var(--surface2)"><span class="vocab-word">aerospace</span><span class="vocab-pron">AIR-oh-space</span><span style="color:var(--danger);font-size:12px">❌ NOT aero-SPACE</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:8px;border-radius:6px;background:var(--surface2)"><span class="vocab-word">reliability</span><span class="vocab-pron">reh-LIE-ah-BIL-ih-tee</span><span style="color:var(--danger);font-size:12px">❌ NOT re-LIA-bil-i-TY</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:8px;border-radius:6px;background:var(--surface2)"><span class="vocab-word">hydraulic</span><span class="vocab-pron">hy-DRAW-lik</span><span style="color:var(--danger);font-size:12px">❌ NOT HY-draulic</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:8px;border-radius:6px;background:var(--surface2)"><span class="vocab-word">avionics</span><span class="vocab-pron">ay-vee-ON-iks</span><span style="color:var(--danger);font-size:12px">❌ NOT AVI-onics</span></div>
+          </div>
+        </div>
+        <div class="write-area-wrap"><div class="write-label">Write 7 sentences using these words (one each) — then read aloud:</div><textarea class="write-area" id="d6-sentences" style="min-height:160px" placeholder="1. Our maintenance procedures for the A320 are documented in the AMM.&#10;2. The algorithm detects anomalies in sensor data before they become failures.&#10;3. ..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d6-sentences')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'review', icon: '🔄', label: 'Reflection — 10 min',
+        content: `<p>Which words are still difficult? Mark them for daily practice.</p>
+        <div class="write-area-wrap"><div class="write-label">Words still challenging for me:</div><textarea class="write-area" id="d6-hard" style="min-height:80px" placeholder="I still struggle with: ..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d6-hard')">💾 Save</button></div></div>`
+      }
+    ],
+    vocab: ['pronunciation','word stress','intonation','rhythm','fluency','articulation','syllable','accent','cadence','enunciation'],
+    result: "Noticeably cleaner pronunciation on 25 key terms"
+  },
+  7: {
+    week: 1, title: "Week 1 Synthesis + Active Rest",
+    time: "45 min", objective: "Consolidate Week 1. Lighter day with active review.",
+    activities: [
+      {
+        type: 'ai', icon: '🔥', label: 'Free Talk — 5 min',
+        content: `<p>Summarize your entire week in English — 5 minutes, spoken aloud. What did you learn? What surprised you?</p>
+        <div class="write-area-wrap"><div class="write-label">Key takeaways from Week 1:</div><textarea class="write-area" id="d7-summary" placeholder="This week I learned that... The most challenging part was... I feel more confident about..."></textarea></div>`
+      },
+      {
+        type: 'read', icon: '📚', label: 'Recording Review — 15 min',
+        content: `<p>Listen back to your recordings from Days 1-6. Be your own coach.</p>
+        <div class="write-area-wrap"><div class="write-label">What improved? What needs work?</div><textarea class="write-area" id="d7-review" style="min-height:120px" placeholder="3 things that improved:&#10;1. ...&#10;&#10;3 things to work on next week:&#10;1. ..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d7-review')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'speak', icon: '🗣️', label: 'Teaching Exercise — 15 min',
+        content: `<p><strong>LEARNING BY TEACHING:</strong> Explain Aviation Copilot as if teaching someone who knows nothing about aviation OR AI. Use simple English. No jargon allowed.</p>
+        <div class="tip-box"><strong>🎯 The test:</strong> Could a 15-year-old understand your explanation? If yes, you truly understand it. If no, you need to simplify.</div>
+        <div class="write-area-wrap"><div class="write-label">Simple explanation (no jargon):</div><textarea class="write-area" id="d7-teach" style="min-height:150px" placeholder="Imagine you work at an airport and a plane has a problem. Instead of reading a book that's 3,000 pages long to find the answer..."></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d7-teach')">💾 Save</button></div></div>`
+      },
+      {
+        type: 'write', icon: '✍️', label: 'Week 1 Reflection — 10 min',
+        content: `<p>Write your Week 1 reflection — this is important for tracking your growth.</p>
+        <div class="write-area-wrap"><div class="write-label">Week 1 Reflection:</div><textarea class="write-area" id="d7-reflection" style="min-height:180px" placeholder="Week 1 Reflection — [Date]&#10;&#10;What I learned this week:&#10;What was hardest:&#10;What surprised me:&#10;What I want to improve in Week 2:&#10;One thing I'm proud of:"></textarea><div class="btn-row"><button class="btn btn-secondary btn-sm" onclick="saveNote('d7-reflection')">💾 Save</button></div></div>`
+      }
+    ],
+    vocab: ['synthesis','consolidation','self-assessment','progress','improvement','reflection','milestone','momentum','consistency','growth mindset'],
+    result: "Week 1 synthesis complete + clear goals for Week 2"
+  }
+};
+
+// Weeks 2-4 summary data
+const weekSummaries = {
+  2: [
+    { day:8, title:"Academic English: Research Framing", time:"70 min", badge:"w2", focus:"Frame Aviation Copilot as a research problem. Learn academic sentence structures." },
+    { day:9, title:"MRO & Airline Operations Vocabulary", time:"65 min", badge:"w2", focus:"Speak fluently about MRO operations and aviation maintenance economics." },
+    { day:10, title:"⭐ EVALUATION #1", time:"75 min", badge:"w2 eval", focus:"Measure progress vs Day 1. Tasks: fluency test, vocabulary test, pronunciation, writing test." },
+    { day:11, title:"Thinking in English: Cognitive Shift", time:"65 min", badge:"w2", focus:"Break the translate-from-Spanish habit. Build English thought chunks." },
+    { day:12, title:"Simulation: Research Interview", time:"75 min", badge:"w2", focus:"Handle a full academic interview about Aviation Copilot. 8 professor-level questions." },
+    { day:13, title:"Listening Intensive", time:"65 min", badge:"w2", focus:"Train your ear for fast, technical English. Dictation + speed listening." },
+    { day:14, title:"Pitch V2.0 — Problem Focused", time:"70 min", badge:"w2", focus:"Deliver a powerful 2-minute pitch centered on the problem Aviation Copilot solves." }
+  ],
+  3: [
+    { day:15, title:"Technical Architecture in Plain English", time:"70 min", badge:"w3", focus:"Explain Aviation Copilot's technical stack to any audience. RAG, LLM, vector database." },
+    { day:16, title:"Data & Analytics Vocabulary", time:"65 min", badge:"w3", focus:"Speak fluently about data strategy: ACARS, CMC, training data, validation." },
+    { day:17, title:"Competitive Landscape & Differentiation", time:"65 min", badge:"w3", focus:"Confidently discuss Aviation Copilot vs Airbus Skywise, Boeing AnalytX and others." },
+    { day:18, title:"Presentation Skills: Structure & Delivery", time:"75 min", badge:"w3", focus:"Build and deliver a 5-minute structured Aviation Copilot presentation." },
+    { day:19, title:"Confidence Under Pressure", time:"70 min", badge:"w3", focus:"Handle the 10 toughest questions about Aviation Copilot without panic." },
+    { day:20, title:"⭐ EVALUATION #2", time:"75 min", badge:"w3 eval", focus:"Measure progress. New task: 3-minute technical presentation for mixed audience." },
+    { day:21, title:"The Research Vision", time:"70 min", badge:"w3", focus:"Articulate Aviation Copilot as a long-term research agenda. Scholarship language." }
+  ],
+  4: [
+    { day:22, title:"Networking English", time:"65 min", badge:"w4", focus:"Master the language of professional networking. 4 scenarios: professor, exec, investor, researcher." },
+    { day:23, title:"Investor Pitch: The Business Case", time:"75 min", badge:"w4", focus:"Deliver a compelling 5-minute business case. Market size, ROI, business model." },
+    { day:24, title:"Scholarship & Fellowship Applications", time:"70 min", badge:"w4", focus:"Communicate Aviation Copilot in the language of funding bodies. Personal statement." },
+    { day:25, title:"Pronunciation Clinic #2 + Fluency Drills", time:"65 min", badge:"w4", focus:"Final push. 3-round fluency drills: 1 min → 30 sec → 15 sec." },
+    { day:26, title:"Full Simulation: Conference Presentation", time:"75 min", badge:"w4", focus:"10-minute conference talk + Q&A simulation. Record video." },
+    { day:27, title:"LinkedIn & Professional Writing", time:"65 min", badge:"w4", focus:"Write 3 LinkedIn posts positioning you as aviation AI thought leader." },
+    { day:28, title:"Integration Day: Full Aviation Copilot Pitch", time:"75 min", badge:"w4", focus:"All 4 pitch versions: 30s, 2min, 5min, 10min. Compare to Day 3." },
+    { day:29, title:"Mock Final Exam", time:"90 min", badge:"w4", focus:"4 scenarios: Professor, Airline VP, Investor, Conference. Full simulation." },
+    { day:30, title:"🎉 FINAL EVALUATION + CELEBRATION", time:"90 min", badge:"w4 eval", focus:"10-minute Aviation Copilot presentation. Compare all 4 evaluations. 90-day plan." }
+  ]
+};
+
+// VOCABULARY DATA
+const vocabData = [
+  { word:'reliability', pron:'reh-LIE-ah-BIL-ih-tee', cat:'aviation', error:'reliabILIty', example:'We track dispatch reliability as a key performance indicator.' },
+  { word:'maintenance', pron:'MAIN-ten-ance', cat:'aviation', error:'mainTENance', example:'Scheduled maintenance prevents unexpected AOG events.' },
+  { word:'troubleshooting', pron:'TRUH-bul-SHOO-ting', cat:'aviation', error:'troubleSHOOting', example:'Troubleshooting complex faults requires deep system knowledge.' },
+  { word:'airworthiness', pron:'AIR-wur-thee-nes', cat:'aviation', error:'airWORTHiness', example:'All modifications must meet airworthiness standards.' },
+  { word:'hydraulic', pron:'hy-DRAW-lik', cat:'aviation', error:'HYdraulic', example:'The hydraulic actuator showed an intermittent fault.' },
+  { word:'avionics', pron:'ay-vee-ON-iks', cat:'aviation', error:'AVIonics', example:'Avionics systems generate large volumes of diagnostic data.' },
+  { word:'dispatch', pron:'dis-PATCH', cat:'aviation', error:'DISPatch', example:'Dispatch reliability target is 99.4% for this fleet.' },
+  { word:'AOG', pron:'A-O-G (spell out)', cat:'aviation', error:'saying as one word', example:'An AOG event costs thousands of dollars per hour.' },
+  { word:'MRO', pron:'M-R-O (spell out)', cat:'aviation', error:'saying as one word', example:'MRO centers handle everything from line to heavy maintenance.' },
+  { word:'ACARS', pron:'AY-karz', cat:'aviation', error:'A-C-A-R-S', example:'ACARS transmits real-time fault messages from the aircraft.' },
+  { word:'algorithm', pron:'AL-go-rith-um', cat:'ai', error:'alGOrithm', example:'The algorithm detects failure patterns in historical data.' },
+  { word:'neural network', pron:'NYUR-ul NET-wurk', cat:'ai', error:'new-RAL network', example:'A neural network was trained on maintenance records.' },
+  { word:'machine learning', pron:'muh-SHEEN LUR-ning', cat:'ai', error:'MAchine learning', example:'Machine learning enables predictive maintenance at scale.' },
+  { word:'LLM', pron:'L-L-M (spell out)', cat:'ai', error:'lum', example:'The LLM was fine-tuned on aviation technical documentation.' },
+  { word:'RAG', pron:'rag', cat:'ai', error:'R-A-G', example:'RAG architecture grounds the model in verified sources.' },
+  { word:'inference', pron:'IN-fer-ence', cat:'ai', error:'inFERence', example:'Low inference latency is critical for real-time use cases.' },
+  { word:'fine-tuning', pron:'FINE-tyoo-ning', cat:'ai', error:'fine TUning', example:'Fine-tuning adapts the model to aviation-specific language.' },
+  { word:'embeddings', pron:'em-BED-ingz', cat:'ai', error:'EMbeddings', example:'Text embeddings enable semantic search across manuals.' },
+  { word:'anomaly detection', pron:'ah-NOM-ah-lee dih-TEK-shun', cat:'ai', error:'ANomaly', example:'Anomaly detection flags unusual sensor readings early.' },
+  { word:'digital twin', pron:'DIJ-ih-tul twin', cat:'ai', error:'digital TWIN', example:'The digital twin simulates aircraft system behavior.' },
+  { word:'scalability', pron:'skay-lah-BIL-ih-tee', cat:'business', error:'SCALability', example:'Platform scalability is key for airline adoption.' },
+  { word:'value proposition', pron:'VAL-yoo prop-oh-ZI-shun', cat:'business', error:'value PROP', example:'Our value proposition is time savings and risk reduction.' },
+  { word:'go-to-market', pron:'GOH-too-MAR-ket', cat:'business', error:'go to MARKET', example:'Our go-to-market strategy targets regional carriers first.' },
+  { word:'ROI', pron:'R-O-I (spell out)', cat:'business', error:'roi', example:'The ROI calculation shows 3x return in year one.' },
+  { word:'stakeholder', pron:'STAYK-hohl-der', cat:'business', error:'stackholder', example:'Key stakeholders include airlines, MROs, and regulators.' },
+  { word:'traction', pron:'TRAK-shun', cat:'business', error:'tracTION', example:'Early traction includes 3 pilot programs with regional airlines.' },
+  { word:'methodology', pron:'meth-oh-DOL-oh-jee', cat:'academic', error:'methoDOLogy', example:'Our methodology combines NLP with domain expertise.' },
+  { word:'empirical', pron:'em-PEER-ih-kul', cat:'academic', error:'EMpirical', example:'Empirical validation is needed before deployment.' },
+  { word:'hypothesis', pron:'hy-POTH-ih-sis', cat:'academic', error:'HYPOthesis', example:'The hypothesis is that AI reduces troubleshooting time by 60%.' },
+  { word:'literature review', pron:'LIT-er-ah-chur rih-VYOO', cat:'academic', error:'litERature', example:'The literature review reveals a gap in bilingual aviation AI.' }
+];
+
+// SIMULATION DATA
+const simScenarios = {
+  professor: {
+    name: "Prof. Chen Wei", role: "NUS School of Computing — AI & Systems",
+    avatar: "👨‍🏫",
+    intro: "Hello Willmari. Thank you for your interest in our research program. I've looked at your background — very interesting combination of aerospace engineering and AI. Let me ask you a few questions to understand your research vision better.",
+    questions: [
+      "Tell me about yourself and what brings you to this research program. What's your academic and professional background?",
+      "What specific research question are you trying to answer with Aviation Copilot?",
+      "How does your work contribute to the existing literature on AI in aerospace? What's the gap you're filling?",
+      "What data would you use to train and validate your models? How do you handle data availability challenges in the aviation industry?",
+      "What are the main technical challenges you anticipate, and how would you address them?",
+      "Why this university? How does our research group align with your goals?",
+      "What's your 5-year research vision? Where do you see this work in a decade?"
+    ]
+  },
+  investor: {
+    name: "Sarah Kim", role: "Partner, Insignia Ventures Partners — Singapore",
+    avatar: "💼",
+    intro: "Hi Willmari, thanks for coming in. I have 5 minutes before my next meeting, so let's make this count. Tell me about Aviation Copilot.",
+    questions: [
+      "What problem are you solving and why does it matter? Give me numbers.",
+      "Who's your target customer and how big is the market?",
+      "There are companies like Airbus Skywise already doing AI in aviation. Why would someone choose you?",
+      "What's your business model? How do you make money?",
+      "What's your traction? Do you have any pilots or LOIs?",
+      "Why are you the right person to build this?",
+      "What do you need from us, and what would you do with the money?"
+    ]
+  },
+  airline: {
+    name: "Marcus Tan", role: "VP Engineering — Singapore Airlines",
+    avatar: "✈️",
+    intro: "Willmari, I have 30 minutes. We're always looking at new technologies, but I need to understand the concrete value before I bring this to my team. Walk me through Aviation Copilot.",
+    questions: [
+      "We already have Boeing AnalytX and Airbus Skywise deployed. Why do we need another platform?",
+      "How does this integrate with our existing MRO systems — AMOS, TRAX, or our Boeing AHM setup?",
+      "What's the accuracy guarantee? We can't have technicians getting wrong answers for safety-critical decisions.",
+      "How do you handle the regulatory side? Who approves AI-assisted maintenance guidance?",
+      "Walk me through a specific use case — start to finish. A technician has a problem, uses your tool, what happens?",
+      "What's the implementation timeline and what do you need from our side?",
+      "What's the total cost of ownership and expected ROI?"
+    ]
+  },
+  researcher: {
+    name: "Dr. Aisha Rahman", role: "AI Researcher — A*STAR Singapore",
+    avatar: "🔬",
+    intro: "Hi Willmari, I saw your presentation abstract. Aviation NLP is an interesting niche. I have some technical questions about your approach.",
+    questions: [
+      "What's your base model and why did you choose it over alternatives?",
+      "How are you handling the technical documentation structure? Aviation manuals have very specific formatting — AMM, TSM, IPC. How does your chunking strategy account for that?",
+      "What's your approach to hallucination mitigation? This is critical in safety-critical domains.",
+      "How do you handle multilingual content? The bilingual aspect you mentioned is technically non-trivial.",
+      "What's your evaluation framework? How do you measure whether the answers are actually correct?",
+      "Have you considered the regulatory implications of AI in aviation maintenance decisions?"
+    ]
+  },
+  user: {
+    name: "Carlos Mendez", role: "Line Maintenance Engineer — 12 years experience",
+    avatar: "🔧",
+    intro: "Hey, so I heard about this Aviation Copilot thing. I'm skeptical — we've had a lot of tech promised to us that never actually helps on the line. Tell me how this is different.",
+    questions: [
+      "I'm at 2am, A320 has a CMC fault code I've never seen before. Walk me through exactly what I do with your tool.",
+      "What if the answer it gives me is wrong? I'm responsible for that aircraft.",
+      "Does it work offline? We have terrible connectivity in some hangars.",
+      "The manuals it's referencing — are they the current revision? Out-of-date AMM data is dangerous.",
+      "My English isn't great. You mentioned bilingual — does Spanish work?",
+      "How is this better than just calling the manufacturer tech support?"
+    ]
+  },
+  scholarship: {
+    name: "Dr. Patricia Wong", role: "SINGA Scholarship Committee — A*STAR",
+    avatar: "🏆",
+    intro: "Ms. Suárez, thank you for applying to the SINGA scholarship. Your research proposal caught our attention. I'd like to explore it further with you.",
+    questions: [
+      "Tell us about yourself and why you chose this research direction.",
+      "What is the core research question, and why is it significant for Singapore specifically?",
+      "How does your work align with Singapore's Smart Nation initiative and aviation hub strategy?",
+      "What is your expected contribution to the scientific community — not just the industry?",
+      "What are the risks in your research plan, and how will you mitigate them?",
+      "Why should we invest in you over 500 other applicants?",
+      "Where do you see yourself in 10 years, and how does this scholarship help you get there?"
+    ]
+  }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let currentDay = 1;
+let currentWeek = 1;
+let scores = JSON.parse(localStorage.getItem('ac-scores') || '{}');
+let notes = JSON.parse(localStorage.getItem('ac-notes') || '{}');
+let simState = { scenario: null, qIndex: 0, history: [] };
+let pitchMode = '30s';
+let dailyScoreValues = { speaking:0, vocab:0, writing:0, thinking:0, listening:0, reflection:0 };
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.toLowerCase().includes(id.replace('-',' '))) n.classList.add('active');
+  });
+  const titles = {
+    dashboard: ['Dashboard', '30-Day English Mastery for Aviation Copilot'],
+    program: ['30-Day Program', 'Click a day to access the full lesson'],
+    simulation: ['AI Simulation Lab', 'Practice high-stakes conversations'],
+    pitch: ['Pitch Builder', 'Build your Aviation Copilot pitch for any audience'],
+    vocabulary: ['Vocabulary Master', '100 essential words with pronunciation'],
+    tracker: ['Progress Tracker', 'Log scores and measure your improvement'],
+    resources: ['Resources & Tools', 'Videos, podcasts and AI tools']
+  };
+  if (titles[id]) {
+    document.getElementById('pageTitle').textContent = titles[id][0];
+    document.getElementById('pageSubtitle').textContent = titles[id][1];
+  }
+  if (id === 'vocabulary') renderVocab('all');
+  if (id === 'tracker') renderTracker();
+  if (id === 'pitch') renderPitch();
+  closeSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ============================================================
+// PROGRAM / DAYS
+// ============================================================
+function loadDay(day) {
+  currentDay = day;
+  showPage('program');
+  // Update sidebar day buttons
+  document.querySelectorAll('.day-btn').forEach((btn, i) => {
+    btn.classList.remove('active');
+    const d = i + 1;
+    if (scores[d] && scores[d].total > 0) btn.classList.add('completed');
+    if ([1,10,20,30].includes(d)) btn.classList.add('eval');
+    if (d === day) btn.classList.add('active');
+  });
+
+  if (day <= 7 && dayData[day]) {
+    renderFullDay(day);
+  } else {
+    renderWeekSummaryDay(day);
+  }
+  updateWeekTab(day);
+}
+
+function updateWeekTab(day) {
+  const week = Math.ceil(day/7);
+  document.querySelectorAll('.week-tab').forEach((t,i) => {
+    t.classList.toggle('active', i+1 === week);
+  });
+}
+
+function switchWeek(w, el) {
+  document.querySelectorAll('.week-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentWeek = w;
+  if (w === 1) loadDay(1);
+  else if (w === 2) renderWeekSummary(2);
+  else if (w === 3) renderWeekSummary(3);
+  else if (w === 4) renderWeekSummary(4);
+}
+
+function renderFullDay(day) {
+  const d = dayData[day];
+  const weekColors = ['w1','w2','w3','w4'];
+  const wc = weekColors[Math.ceil(day/7)-1];
+  let html = `
+    <div class="day-header">
+      <div class="day-number">DAY ${day} OF 30</div>
+      <div class="day-title">${d.title}</div>
+      <div class="day-meta">
+        <span class="tag">⏱ ${d.time}</span>
+        <span class="tag green">Week ${Math.ceil(day/7)}</span>
+        ${[1,10,20,30].includes(day) ? '<span class="tag purple">⭐ Evaluation</span>' : ''}
+      </div>
+      <p style="margin-top:14px;color:var(--muted);font-size:14px"><strong>Objective:</strong> ${d.objective}</p>
+    </div>
+  `;
+
+  d.activities.forEach((act, i) => {
+    html += `
+      <div class="activity-block" id="act-${day}-${i}" onclick="toggleActivity(this)">
+        <div class="activity-header">
+          <div class="activity-icon ${act.type}">${act.icon}</div>
+          <div class="activity-title">${act.label}</div>
+          <div class="activity-time">${d.time}</div>
+          <div class="chevron">▼</div>
+        </div>
+        <div class="activity-body">
+          <div class="activity-content">${act.content}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  // Vocab section
+  html += `
+    <div class="card" style="margin-top:20px">
+      <div class="card-title">📖 Today's Vocabulary Focus</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        ${d.vocab.map(w => `<span class="tag" style="cursor:pointer" onclick="window.open('https://youglish.com/pronounce/${encodeURIComponent(w)}/english','_blank')">${w} 🔊</span>`).join('')}
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">Click any word to hear it pronounced on YouGlish →</p>
+    </div>
+  `;
+
+  // Expected result
+  html += `
+    <div class="card" style="margin-top:16px;border-color:rgba(16,185,129,0.3)">
+      <div class="card-title" style="color:var(--accent3)">✅ Expected Result</div>
+      <p style="font-size:14px">${d.result}</p>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-green btn-sm" onclick="markDayComplete(${day})">✅ Mark Day ${day} Complete</button>
+        ${day < 30 ? `<button class="btn btn-secondary btn-sm" onclick="loadDay(${day+1})">Next Day →</button>` : ''}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('dayLesson').innerHTML = html;
+  // Restore notes
+  Object.keys(notes).forEach(key => {
+    const el = document.getElementById(key);
+    if (el) el.value = notes[key];
+  });
+}
+
+function renderWeekSummary(week) {
+  const data = weekSummaries[week];
+  if (!data) return;
+  let html = `<div class="week-badge ${['','w1','w2','w3','w4'][week]}">Week ${week}</div>`;
+  data.forEach(d => {
+    const done = scores[d.day] && scores[d.day].total > 0;
+    html += `
+      <div class="activity-block" style="cursor:default;margin-bottom:12px">
+        <div class="activity-header" style="cursor:default" onclick="loadDay(${d.day})">
+          <div class="activity-icon ${done ? 'speak' : 'ai'}">${done ? '✅' : '📅'}</div>
+          <div>
+            <div class="activity-title">Day ${d.day} — ${d.title}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">${d.focus}</div>
+          </div>
+          <span class="tag ${done ? 'green' : ''}" style="flex-shrink:0">${done ? 'Done' : d.time}</span>
+        </div>
+      </div>
+    `;
+  });
+  document.getElementById('dayLesson').innerHTML = html;
+}
+
+function renderWeekSummaryDay(day) {
+  const week = Math.ceil(day/7);
+  renderWeekSummary(week);
+}
+
+function toggleActivity(el) {
+  el.classList.toggle('open');
+}
+
+function markDayComplete(day) {
+  if (!scores[day]) scores[day] = { total: 50 };
+  scores[day].completed = true;
+  localStorage.setItem('ac-scores', JSON.stringify(scores));
+  updateProgressUI();
+  showToast('✅', `Day ${day} marked complete!`);
+  document.querySelectorAll('.day-btn').forEach((btn, i) => {
+    if (i+1 === day) btn.classList.add('completed');
+  });
+}
+
+// ============================================================
+// SIMULATION
+// ============================================================
+function startSim(scenario) {
+  const sc = simScenarios[scenario];
+  simState = { scenario, qIndex: 0, history: [], questions: sc.questions };
+  document.getElementById('simName').textContent = sc.name;
+  document.getElementById('simRole').textContent = sc.role;
+  document.getElementById('simHeader').querySelector('.sim-avatar').textContent = sc.avatar;
+  document.getElementById('simInput').disabled = false;
+  document.getElementById('simSendBtn').disabled = false;
+  document.getElementById('simInput').placeholder = 'Type your answer in English...';
+  const msgs = document.getElementById('simMessages');
+  msgs.innerHTML = '';
+  addSimMsg('system', `🎭 Simulation started: ${sc.name} — ${sc.role}`);
+  setTimeout(() => addSimMsg('them', sc.intro), 500);
+  setTimeout(() => addSimMsg('them', sc.questions[0]), 1200);
+}
+
+function addSimMsg(type, text) {
+  const msgs = document.getElementById('simMessages');
+  const div = document.createElement('div');
+  div.className = `sim-msg ${type}`;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendSim() {
+  const input = document.getElementById('simInput');
+  const val = input.value.trim();
+  if (!val || !simState.scenario) return;
+  input.value = '';
+  addSimMsg('me', val);
+
+  // Move to next question
+  simState.qIndex++;
+  if (simState.qIndex < simState.questions.length) {
+    setTimeout(() => {
+      addSimMsg('them', getSimTransition() + simState.questions[simState.qIndex]);
+    }, 800);
+  } else {
+    setTimeout(() => {
+      addSimMsg('system', '✅ Simulation complete! Great practice session. Click a scenario to start another round.');
+      document.getElementById('simInput').disabled = true;
+      document.getElementById('simSendBtn').disabled = true;
+    }, 500);
+  }
+}
+
+function getSimTransition() {
+  const t = ["Good. ", "Interesting. ", "Thank you. ", "I see. Now, ", "Let me follow up — ", "Right. And ", "That's helpful. "];
+  return t[Math.floor(Math.random()*t.length)];
+}
+
+// ============================================================
+// PITCH BUILDER
+// ============================================================
+const pitchBlocks = {
+  '30s': [
+    { label: 'Hook (5 sec)', ph: 'Start with a shocking fact or question...' },
+    { label: 'Problem + Solution (15 sec)', ph: 'Aviation technicians waste hours searching manuals. Aviation Copilot answers in seconds...' },
+    { label: 'Why you (5 sec)', ph: '7 years as a reliability engineer on Boeing 787 and Airbus A320...' },
+    { label: 'Call to action (5 sec)', ph: 'I would love to show you a demo...' }
+  ],
+  '2min': [
+    { label: 'Hook (15 sec)', ph: 'Every day, maintenance engineers face a critical challenge...' },
+    { label: 'Problem (30 sec)', ph: 'Manual troubleshooting takes hours. It is error-prone. It is in English-only. Knowledge is siloed...' },
+    { label: 'Solution — Aviation Copilot (30 sec)', ph: 'Aviation Copilot is an AI platform that provides instant, accurate answers from any aircraft technical document...' },
+    { label: 'Why now (15 sec)', ph: 'LLMs have reached a maturity where this is now possible. Aviation is actively looking for AI solutions...' },
+    { label: 'Credibility (15 sec)', ph: 'I spent 7 years as a reliability engineer. I lived this problem...' },
+    { label: 'Ask (15 sec)', ph: 'I am looking for research partners / early users / your feedback...' }
+  ],
+  '5min': [
+    { label: 'Hook + Problem Story (60 sec)', ph: 'Set the scene. Describe the 2am maintenance crisis. Make it visceral...' },
+    { label: 'Market Size (30 sec)', ph: '$81B global MRO market. 750,000+ maintenance technicians. 25,000+ commercial aircraft...' },
+    { label: 'Solution — Aviation Copilot (90 sec)', ph: 'What it is, how it works, what makes it different from manual search...' },
+    { label: 'Technical Architecture (30 sec)', ph: 'RAG architecture + domain-specific LLM + vector database of aviation documentation...' },
+    { label: 'Business Model (30 sec)', ph: 'SaaS subscription. Per-seat licensing for airlines and MROs...' },
+    { label: 'Why you (30 sec)', ph: 'Background, expertise, unique insight from lived experience...' },
+    { label: 'Vision + Ask (30 sec)', ph: 'Where this goes. What you need from this audience...' }
+  ],
+  '10min': [
+    { label: 'Opening + Story (2 min)', ph: 'The problem story. Why this matters. The human cost...' },
+    { label: 'Market Analysis (1 min)', ph: 'TAM, SAM, SOM. Who are the customers. Why now...' },
+    { label: 'Solution Deep Dive (2 min)', ph: 'How Aviation Copilot works. Demo description. Key features...' },
+    { label: 'Technical Architecture (1 min)', ph: 'RAG, LLM, vector DB, bilingual support, safety guardrails...' },
+    { label: 'Competitive Landscape (1 min)', ph: 'vs Airbus Skywise, Boeing AnalytX, Palantir. What makes us different...' },
+    { label: 'Business Model + Traction (1 min)', ph: 'Revenue model. Any early validation. Pilot programs...' },
+    { label: 'Team + Credibility (30 sec)', ph: 'Your background. Why you are uniquely positioned...' },
+    { label: 'Vision + Ask (30 sec)', ph: 'Long-term vision. What you need from this audience specifically...' }
+  ]
+};
+
+function renderPitch() {
+  setPitchMode(pitchMode);
+}
+
+function setPitchMode(mode) {
+  pitchMode = mode;
+  document.querySelectorAll('#page-pitch .btn').forEach(b => {
+    if (b.onclick && b.onclick.toString().includes('setPitchMode')) {
+      b.className = b.textContent.includes(mode.replace('s',' sec').replace('min',' min')) || 
+        (mode === '30s' && b.textContent.includes('30')) ||
+        (mode === '2min' && b.textContent.includes('2 min')) ||
+        (mode === '5min' && b.textContent.includes('5 min')) ||
+        (mode === '10min' && b.textContent.includes('10 min'))
+        ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+    }
+  });
+  const blocks = pitchBlocks[mode];
+  let html = blocks.map((b, i) => `
+    <div class="pitch-block">
+      <div class="pitch-num">${i+1}</div>
+      <div style="flex:1">
+        <div class="pitch-label">${b.label}</div>
+        <textarea class="mini-input" id="pb-${i}" placeholder="${b.ph}"></textarea>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('pitchStructure').innerHTML = html;
+  document.getElementById('pitchOutput').innerHTML = 'Fill in the blocks and click "Generate Full Pitch"';
+  document.getElementById('pitchOutputBtns').style.display = 'none';
+  document.getElementById('pitchFeedback').classList.remove('show');
+}
+
+function assemblePitch() {
+  const blocks = pitchBlocks[pitchMode];
+  let parts = [];
+  blocks.forEach((b, i) => {
+    const val = document.getElementById(`pb-${i}`).value.trim();
+    if (val) parts.push(`<span style="color:var(--muted);font-size:12px;display:block;margin-bottom:3px">[${b.label}]</span>${val}`);
+  });
+  if (!parts.length) { showToast('⚠️', 'Fill in at least one block first'); return; }
+  document.getElementById('pitchOutput').innerHTML = parts.map(p => `<div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">${p}</div>`).join('');
+  document.getElementById('pitchOutputBtns').style.display = 'flex';
+}
+
+function clearPitch() {
+  pitchBlocks[pitchMode].forEach((b, i) => {
+    const el = document.getElementById(`pb-${i}`);
+    if (el) el.value = '';
+  });
+  document.getElementById('pitchOutput').innerHTML = 'Fill in the blocks and click "Generate Full Pitch"';
+  document.getElementById('pitchOutputBtns').style.display = 'none';
+}
+
+async function getAIFeedback() {
+  const content = document.getElementById('pitchOutput').innerText;
+  if (!content || content.includes('Fill in')) return;
+  const fb = document.getElementById('pitchFeedback');
+  fb.innerHTML = '<div class="ai-response-header"><span class="spinner"></span> Getting AI feedback...</div>';
+  fb.classList.add('show');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: `You are an expert pitch coach for aviation startups. Review this Aviation Copilot pitch and give specific, actionable feedback in 3 sections: ✅ Strengths (2-3 points), 🔧 Improvements (2-3 specific changes), 💡 Power phrase to add. Be direct and encouraging. Pitch:\n\n${content}` }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.filter(c => c.type === 'text').map(c => c.text).join('') || 'Feedback unavailable.';
+    fb.innerHTML = `<div class="ai-response-header">🤖 AI Pitch Coach Feedback</div>${text.replace(/\n/g,'<br>')}`;
+  } catch(e) {
+    fb.innerHTML = '<div class="ai-response-header">⚠️ Error</div>Could not get feedback. Make sure you\'re connected.';
+  }
+}
+
+function copyPitch() {
+  const text = document.getElementById('pitchOutput').innerText;
+  navigator.clipboard.writeText(text);
+  showToast('📋', 'Pitch copied to clipboard!');
+}
+
+// ============================================================
+// QUICK AI FEEDBACK
+// ============================================================
+async function getQuickFeedback(textareaId, type) {
+  const val = document.getElementById(textareaId)?.value?.trim();
+  if (!val) { showToast('⚠️', 'Write something first!'); return; }
+  const fbId = 'fb-' + textareaId;
+  const fb = document.getElementById(fbId);
+  if (!fb) return;
+  fb.innerHTML = '<div class="ai-response-header"><span class="spinner"></span> Getting feedback...</div>';
+  fb.classList.add('show');
+
+  const prompts = {
+    bio: `You are an English coach for STEM professionals. Review this professional bio for Willmari Suárez, an aeronautical engineer building Aviation Copilot. Give brief feedback on: grammar, professional tone, and one improvement. Be encouraging.\n\nBio:\n${val}`,
+    sentences: `Review these English sentences written by a Spanish-speaking aeronautical engineer. Give brief feedback on grammar, vocabulary precision, and one tip. Be encouraging.\n\nSentences:\n${val}`,
+    pitch: `You are a startup pitch coach. Review this 60-second Aviation Copilot pitch and give quick feedback: What works, what's unclear, one power improvement. 150 words max.\n\nPitch:\n${val}`,
+    executive: `Review this English explanation for a non-technical executive. Is it clear, jargon-free, and compelling? Give 3 quick feedback points.\n\n${val}`,
+    story: `Review this origin story/narrative for an aviation AI startup pitch. Focus on: storytelling impact, language clarity, and emotional resonance. 150 words.\n\n${val}`
+  };
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 600,
+        messages: [{ role: 'user', content: prompts[type] || `Review this English text and give brief feedback on grammar and clarity:\n\n${val}` }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.filter(c => c.type === 'text').map(c => c.text).join('') || 'Feedback unavailable.';
+    fb.innerHTML = `<div class="ai-response-header">🤖 AI Feedback</div>${text.replace(/\n/g,'<br>')}`;
+  } catch(e) {
+    fb.innerHTML = `<div class="ai-response-header">⚠️ Note</div>AI feedback requires a connection. Your writing looks good — keep practicing!`;
+  }
+}
+
+// ============================================================
+// VOCABULARY
+// ============================================================
+function renderVocab(cat) {
+  const filtered = cat === 'all' ? vocabData : vocabData.filter(v => v.cat === cat);
+  const rows = filtered.map(v => `
+    <tr>
+      <td><span class="vocab-word" onclick="window.open('https://youglish.com/pronounce/${encodeURIComponent(v.word)}/english','_blank')" style="cursor:pointer" title="Click to hear on YouGlish">${v.word} 🔊</span></td>
+      <td><span class="vocab-pron">${v.pron}</span></td>
+      <td><span class="tag ${v.cat === 'ai' ? '' : v.cat === 'business' ? 'yellow' : v.cat === 'academic' ? 'purple' : 'green'}">${v.cat}</span></td>
+      <td style="color:var(--danger);font-size:12px">❌ ${v.error}</td>
+      <td style="color:var(--muted)">${v.example}</td>
+    </tr>
+  `).join('');
+  document.getElementById('vocabBody').innerHTML = rows;
+}
+
+function filterVocab(cat) {
+  renderVocab(cat);
+  document.querySelectorAll('#page-vocabulary .btn').forEach(b => {
+    b.className = b.textContent.toLowerCase().includes(cat) || (cat==='all' && b.textContent==='All') ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+  });
+}
+
+// ============================================================
+// TRACKER
+// ============================================================
+function renderTracker() {
+  const grid = document.getElementById('trackerGrid');
+  let html = '';
+  for (let d = 1; d <= 30; d++) {
+    const done = scores[d] && scores[d].total > 0;
+    const isEval = [1,10,20,30].includes(d);
+    const cls = done ? 'done' : '';
+    html += `<div class="tracker-cell ${cls} ${d === currentDay ? 'today' : ''}" onclick="loadDay(${d});showPage('program')" title="Day ${d}">${d}${isEval ? '⭐' : ''}</div>`;
+  }
+  document.getElementById('trackerGrid').innerHTML = html;
+
+  // Eval rubric
+  const skills = ['Fluency (no long pauses)','Vocabulary precision','Confidence (voice, tone)','Pronunciation clarity','Aviation Copilot explanation','Handling tough questions','Storytelling / narrative'];
+  let evalHtml = skills.map(s => `
+    <div class="score-row">
+      <div class="score-label" style="width:220px;font-size:13px">${s}</div>
+      <input type="range" class="score-slider" min="1" max="5" value="1" style="flex:1">
+      <div class="score-val">1/5</div>
+    </div>
+  `).join('');
+  document.getElementById('evalRows').innerHTML = evalHtml;
+  document.querySelectorAll('#evalRows input[type=range]').forEach(sl => {
+    sl.oninput = function() {
+      this.nextElementSibling.textContent = this.value + '/5';
+    };
+  });
+
+  const saved = notes['evalNotes'] || '';
+  if (saved) document.getElementById('evalNotes').value = saved;
+
+  document.getElementById('currentDayLabel').textContent = currentDay;
+}
+
+function updateScore(slider, key) {
+  dailyScoreValues[key] = parseInt(slider.value);
+  document.getElementById('sv-' + key).textContent = slider.value;
+  const total = Object.values(dailyScoreValues).reduce((a,b) => a+b, 0);
+  document.getElementById('dailyScoreDisplay').textContent = total;
+}
+
+function saveScore() {
+  const total = Object.values(dailyScoreValues).reduce((a,b) => a+b, 0);
+  scores[currentDay] = { ...dailyScoreValues, total };
+  localStorage.setItem('ac-scores', JSON.stringify(scores));
+  updateProgressUI();
+  renderTracker();
+  showToast('💾', `Day ${currentDay} score saved: ${total}/100`);
+}
+
+function saveEvalNotes() {
+  notes['evalNotes'] = document.getElementById('evalNotes').value;
+  localStorage.setItem('ac-notes', JSON.stringify(notes));
+  showToast('💾', 'Evaluation notes saved!');
+}
+
+function saveNote(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  notes[id] = el.value;
+  localStorage.setItem('ac-notes', JSON.stringify(notes));
+  showToast('💾', 'Note saved!');
+}
+
+// ============================================================
+// PROGRESS
+// ============================================================
+function updateProgressUI() {
+  const completed = Object.keys(scores).filter(d => scores[d] && scores[d].total > 0).length;
+  const pct = Math.round((completed / 30) * 100);
+  const totalPts = Object.values(scores).reduce((a,b) => a + (b.total || 0), 0);
+  document.getElementById('mainProgress').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('totalScore').textContent = totalPts;
+  document.getElementById('daysCompleted').textContent = completed;
+  document.getElementById('totalPts').textContent = totalPts;
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(icon, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  updateProgressUI();
+  loadDay(1);
+  renderPitch();
+  // Restore sidebar day states
+  Object.keys(scores).forEach(d => {
+    const btns = document.querySelectorAll('.day-btn');
+    const btn = btns[parseInt(d)-1];
+    if (btn && scores[d].total > 0) btn.classList.add('completed');
+  });
+}
+
+init();
+</script>
+</body>
+</html>
